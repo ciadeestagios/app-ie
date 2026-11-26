@@ -20,6 +20,10 @@ Role de login: `escola`. Módulo 100% baseado em Dojo (`Zend_Dojo_Data`, grids v
 | **Estagiários inativos** | Mesma grid, mas pra contratos finalizados/rescindidos (`status IN ('F','R','C')`) | `GET /escolas/estagiarios.inativos` + `listar.estagiarios.inativos.ajax` (`EscolasController.php:348`) | Completa |
 | **Autocomplete de escolas** | Busca por nome fantasia (ignorando acentos), usado em outros formulários do sistema que referenciam uma escola | `GET /escolas/auto.complete.ajax` (`EscolasController.php:813`) | Completa |
 
+### Tentativa anterior em Next.js
+
+Existe um painel de IE anterior em Next.js (`instituicao-de-ensino`, Bitbucket, antd e Keycloak), parado desde nov/2024 e nunca publicado em produção. Ele não faz parte deste mapeamento do legado e não será continuado (ver ADR 0001). Já tinha telas e rotas para alunos, contratos, rescisão, edição de contrato, exportações e vagas, que servem de referência.
+
 ### Código morto identificado
 
 `listarEstagiariosAjaxAction2` e `listarEstagiariosInativosAjaxAction2` (~190 linhas comentadas, marcadas "OLD - Remover após a validação do ticket 237") — seguem no arquivo desde pelo menos 2022. Não precisam ser portadas.

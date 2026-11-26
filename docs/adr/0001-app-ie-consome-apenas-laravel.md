@@ -6,20 +6,32 @@ Aceita
 
 ## Contexto
 
-O painel de Instituição de Ensino hoje existe apenas no Zend legado (`ciadeestagios`/`app-sgce-legacy`), no módulo `EscolasController` (ver `docs/FEATURES.md`). O `app-ie` nasce para substituir esse painel.
+O painel de Instituição de Ensino em uso hoje é o do Zend legado (`ciadeestagios`/`app-sgce-legacy`), no módulo `EscolasController` (ver `docs/FEATURES.md`). O `app-ie` nasce para substituir esse painel.
 
-Já existe um precedente arquitetural claro no ecossistema: os painéis externos mais recentes (`estudante`, `carreira`, `empresa` — todos Next.js) não chamam o Zend. Eles falam exclusivamente com a API do Laravel (confirmado pelo domínio `adm.*` compartilhado entre o `APP_URL` do Laravel e o `API_URL` desses painéis). O Laravel, por sua vez, já tem boa parte do domínio de "escola" modelado (`College`, `Campus`, `Contract` com `college_id`/`scopeByCollege`).
+Houve uma tentativa anterior em Next.js (`instituicao-de-ensino`, antd e Keycloak, parada desde nov/2024), que já falava com o Laravel. Ela **nunca foi para produção**, e por isso não tem integração com o Zitadel. Ela **não será continuada**: exigiria atualizar Next, TypeScript, Node e antd, e ainda adaptar às features novas. Fica só como referência de telas e rotas, e o `app-ie` recomeça do zero.
 
-O Zend segue recebendo correções pontuais (ex. validação de CNPJ em `Escola.php`), mas o próprio painel dedicado à instituição está congelado desde 2019–2022 — sinal de que é o alvo certo para aposentar, não para integrar.
+Já existe um precedente arquitetural no ecossistema: os painéis externos mais recentes (`estudante`, `carreira`, `empresa`, todos Next.js) não chamam o Zend. Eles falam com a API do Laravel, o que se infere do domínio `adm.*` compartilhado entre o `APP_URL` do Laravel e o `API_URL` desses painéis (não verificado em configuração de produção). O `empresa` faz isso por meio de rotas do próprio Next que repassam o token (padrão BFF).
+
+O Laravel já modela o domínio de escola: `College`, `Campus` e `Contract` (com `getContracts(..., $college_id)`, `scopeByCollege()` e `contractBelongsCollege()`). **Isso vale para o modelo, não para a API.** As rotas de escola que existem hoje são rascunhos do painel anterior: `GET /colleges/students` fixa `college_id = 4464` no controller, `GET /contracts/paginate` usa 2999 quando o cliente envia `is_college`, e ambas estão sob `protected:company-profile`, que só reconhece a role `empresa`. Servem de base para consulta, não de API pronta para escola.
+
+## Alternativas consideradas
+
+| Alternativa | Por que não |
+|---|---|
+| Manter só o painel do Zend (status quo) | Congelado desde 2019–2022, baseado em Dojo, e não comporta as telas do Figma |
+| `app-ie` chamar o Zend diretamente | Acopla o painel novo ao sistema que será aposentado e duplica autenticação |
+| Continuar o painel Next.js anterior | Nunca foi a produção e a base (antd, Keycloak, dependências de 2024) teria de ser refeita |
+| **`app-ie` falar só com o Laravel** | **Escolhida**: segue o precedente do ecossistema |
 
 ## Decisão
 
-O `app-ie` nunca chama o Zend (`ciadeestagios`/`app-sgce-legacy`) diretamente, nem para leitura nem para escrita. Toda a comunicação com o backend passa pela API do Laravel, seguindo o mesmo padrão já usado por `estudante`, `carreira` e `empresa`.
+O `app-ie` nunca chama o Zend (`ciadeestagios`/`app-sgce-legacy`), nem para leitura nem para escrita. Toda a comunicação com o backend passa pela API do Laravel, seguindo o padrão do `empresa`: o navegador fala com rotas do próprio `app-ie` (BFF), que repassam o token ao Laravel. O navegador não chama o Laravel diretamente.
 
-Qualquer funcionalidade do painel legado que dependa de algo que o Laravel ainda não expõe (ex. hierarquia pai/filha de escolas — ver [0003](0003-reaproveitar-modelo-de-dados-existente.md)) é construída como uma nova rota/endpoint no Laravel, nunca como uma chamada direta ao Zend a partir do `app-ie`.
+Qualquer funcionalidade que dependa de algo que o Laravel ainda não expõe para escola (ex. hierarquia pai/filha, ver [0003](0003-reaproveitar-modelo-de-dados-existente.md), ou um perfil de acesso da escola, ver [0002](0002-autenticacao-zitadel-role-escola.md)) é construída como rota nova ou adaptada no Laravel, nunca como chamada direta ao Zend a partir do `app-ie`.
 
 ## Consequências
 
-- Reduz o Zend a um único consumidor de dados compartilhados a menos (ele continua existindo para os fluxos que ainda não foram migrados, mas não ganha mais um painel dependente dele).
-- Features do painel legado sem equivalente hoje no Laravel exigem trabalho de backend no Laravel antes do frontend do `app-ie` poder implementá-las.
-- Mantém consistência com o restante do ecossistema de painéis externos, facilitando reuso de padrões (auth, deploy, observabilidade) entre `app-ie`, `estudante`, `carreira` e `empresa`.
+- O Zend deixa de ganhar um painel dependente dele. Continua existindo para os fluxos ainda não migrados.
+- Mantém consistência com `estudante`, `carreira` e `empresa`, facilitando reuso de padrões de auth, deploy e observabilidade.
+- **Custo:** o front só avança no ritmo do back. As rotas de escola precisam ser adaptadas ou criadas antes das telas (ordem em `docs/PRIORIZACAO-FEATURES.md`). O trabalho de back ainda não tem dono nem estimativa.
+- O BFF adiciona um salto de rede e uma camada de rotas a manter no `app-ie`.
