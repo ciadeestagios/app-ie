@@ -2,7 +2,7 @@
 
 Data: 2026-11-26 · Status: proposta revisada após leitura do Figma e decisões do produto, para aprovação
 
-Base: [FEATURES.md](FEATURES.md) (mapeamento do legado), ADRs [0001](adr/0001-app-ie-consome-apenas-laravel.md) a [0004](adr/0004-exportacao-mantida-como-esta.md) e o arquivo do Figma "Painel de Instituições" (página "Painel de Instituições").
+Base: [FEATURES.md](FEATURES.md) (mapeamento do legado), ADRs [0001](adr/0001-app-ie-consome-apenas-laravel.md) a [0006](adr/0006-corte-unico-para-o-app-ie.md) e o arquivo do Figma "Painel de Instituições" (página "Painel de Instituições").
 
 ## Intenção
 
@@ -10,8 +10,9 @@ Definir **em que ordem** front (Next.js + shadcn, layout do Figma) e back (API L
 
 ## Premissas já decididas
 
-- **Migração de uma vez (corte único).** Toda feature que entra no escopo precisa estar pronta antes do corte. A ordem define sequenciamento e risco.
-- **Só o Laravel** é consumido pelo front (ADR 0001). Tudo que falta vira endpoint novo no Laravel.
+- **Migração de uma vez (corte único, ADR 0006).** Toda feature que entra no escopo precisa estar pronta antes do corte. A ordem define sequenciamento e risco.
+- **Só o Laravel** é consumido pelo front (ADR 0001). O que falta vira endpoint novo no Laravel. Parte do que o Figma pede **já existe** lá, ver "Endpoints que já existem no Laravel".
+- **Recomeço do zero.** O painel anterior em Next.js (`instituicao-de-ensino`, antd, Keycloak, parado desde nov/2024, **nunca foi para produção** e não tem Zitadel) **não será continuado**: exigiria atualizar Next, TypeScript, Node e antd e ainda adaptar às features novas. Serve só de referência de telas e rotas.
 - **Login via Zitadel** com role `escola` (ADR 0002). **A tela de login do Figma é ignorada** (inclui "Esqueci a senha" e "Campo de e-mail vazio").
 - **Sem mudança de schema** na v1 (ADR 0003).
 
@@ -57,7 +58,7 @@ A seção "TAREFAS" do próprio Figma pede big numbers na aba de Estagiários at
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
 | **Login Zitadel (`escola`)** | Generalizar `SsoRoleMap` e `SsoJitProvisioning` para `College`; resolver escola por `collegeId` e gravar no Zitadel | OAuth/PKCE, sessão, proteção de rotas | **Alto**: mexe em código usado por `empresa` |
-| **Escopo por `college_id`** | Todas as rotas escopadas pela escola do login | Cliente HTTP único | Médio |
+| **Escopo por `college_id`** | Todas as rotas escopadas pela escola do login. As rotas existentes de contratos e alunos usam o middleware `protected:company-profile`, que hoje só aceita a role `empresa`: precisa aceitar `escola` e filtrar pela escola do token | Cliente HTTP único | Médio |
 | **Hierarquia pai/filha** | `parent()/children()` em `College.php` | n/a | Médio |
 | **Casca do app** | n/a | Next.js + shadcn, header, menu lateral do Figma, estados de loading/erro/vazio | Baixo |
 
@@ -67,9 +68,9 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 
 | Item | Pergunta que precisa de resposta | Risco |
 |---|---|---|
-| **Perfil dos estagiários** | Os gráficos vêm de agregações no Laravel, ou é um BI embutido? Se agregações, são ~15 consultas novas sobre contratos | **Alto** |
-| **Solicitar rescisão** | Qual o fluxo e quem aprova? Hoje a escola não escreve nada | **Alto** |
-| **Editar informações de contrato** | Quais campos? Há regra e auditoria? | **Alto** |
+| **Perfil dos estagiários** | Os gráficos vêm de agregações no Laravel, ou é um BI embutido como no painel de empresa (`GET /companies/bi/*` devolve o link)? Se agregações, são ~15 consultas novas sobre contratos. Se BI embutido, o trabalho é criar o dashboard filtrado por escola e um endpoint de link | **Alto** até o back responder; **Médio** se for BI |
+| **Solicitar rescisão** | O Laravel já tem `PUT /contracts/rescission/{contract_id}` e `GET /contracts/rescission/rescission-reasons`, hoje sob o perfil `empresa`. A regra vale para escola? Quem aprova? O painel anterior (descartado) tinha essa tela | Médio, a confirmar com o back |
+| **Editar informações de contrato** | O Laravel já tem `PUT /contracts/general-informations`, `/scholarship-amount`, `/activities` e `/schedule-of-activities`, hoje sob `empresa`. Quais campos a escola pode editar? Há auditoria? | Médio, a confirmar com o back |
 | **Compartilhar vaga** | Compartilha como: link, e-mail, WhatsApp? | Baixo |
 | **Editar cadastro da escola** | **Sem tela no Figma**: design precisa desenhar e dizer onde fica no menu. Quais campos a escola pode editar? Há validação (ex. CNPJ) e quem aprova a mudança? No legado só existe o formulário (`Form_Escola`), sem salvamento localizado. Escrita sobre `escolas`, sem mudança de schema (ADR 0003) | Médio |
 
@@ -77,7 +78,7 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
-| **Vagas abertas** | Endpoint equivalente a `Vaga::listarVagasDisponiveis()` + campos período, duração e carga semanal | Tabela com busca, filtros e paginação | Baixo |
+| **Vagas abertas** | Liberar `GET /vacancies/list` para escola, equivalente a `Vaga::listarVagasDisponiveis()`, com campos período, duração e carga semanal | Tabela com busca, filtros e paginação | Baixo |
 | **Convênios** | Lista de documentos da escola e dos campi (até 5 anexos no S3) com URL de acesso | Lista expansível com visualizador de PDF/imagem | Médio: acesso ao S3 |
 | **Alterar senha** | Endpoint escopado ao usuário logado que troca a senha no Zitadel (sem guardar senha no Laravel) | Tela com senha atual, nova e confirmação, com validação ao sair do campo | Médio: integração nova com o Zitadel |
 
@@ -85,22 +86,40 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
-| **Estagiários ativos** | Contratos da escola e das filhas com filtros e paginação; **totais** (total, pendentes, ativos, aguardando início); status do contrato | 4 cards, filtros, tabela paginada, status coloridos | **Alto**: performance e regras de status (`A,P`) |
+| **Estagiários ativos** | Contratos da escola e das filhas com filtros e paginação (base: `GET /contracts/paginate`, a adaptar); **totais** (total, pendentes, ativos, aguardando início); status do contrato | 4 cards, filtros, tabela paginada, status coloridos | **Alto**: performance e regras de status (`A,P`) |
 | **Detalhes do estágio** (leitura) | Contrato, supervisor, vaga, relatórios, declaração e documentos do contrato | Página com blocos expansíveis | Médio/alto: junta várias fontes |
 | **Estagiários inativos** (`F,R,C`) | Mesmo endpoint com outro filtro | Reaproveita a tela de ativos | Baixo |
-| **Alunos** | Alunos da escola e das filhas (curso, campus, previsão de formação) | Tabela com paginação | Médio: depende da hierarquia |
+| **Alunos** | Alunos da escola e das filhas (curso, campus, previsão de formação). Base: `GET /colleges/students`, a adaptar | Tabela com paginação | Médio: depende da hierarquia |
 
 ### Onda 3 — Exportações e downloads
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
-| **Exportar planilha** (estagiários e alunos) | Exportação + *followup* da exportação de alunos; cache de 1h dos estagiários | Botão, feedback | Médio |
+| **Exportar planilha** (estagiários e alunos) | Exportação + *followup* da exportação de alunos; cache de 1h dos estagiários. Base: `GET /contracts/export`, a adaptar | Botão, feedback | Médio |
 | **Baixar documentos** (por estagiário) | Endpoint de documentos do estágio | Ação na linha da tabela | Médio |
 | **Exportar todos os contratos** e **todas as declarações de matrícula** | Geração em lote, com aviso de declarações faltantes | Botões e diálogo de confirmação | **Alto**: volume e tempo de geração (pode precisar ser assíncrono) |
 
 ### Onda 4 — Itens da trilha paralela (confirmados na v1)
 
 Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato, Compartilhar vaga e Editar cadastro da escola entram aqui, assim que tiverem decisão e contrato de API. Bloqueiam o corte.
+
+## Endpoints que já existem no Laravel (a confirmar com o back)
+
+Levantados em `routes/api.php` do Laravel e nas rotas BFF do painel anterior (`instituicao-de-ensino/src/pages/api`). Todos os de contratos e alunos estão sob `protected:company-profile`, que hoje reconhece a role `empresa`. **Verificado no código:** `ProtectedRoutes` só autoriza `company-profile` para a role `empresa`, e as rotas de escola são **rascunhos com IDs fixos**. `GET /colleges/students` fixa `college_id = 4464` no controller. `GET /contracts/paginate` usa 2999 quando o cliente manda `is_college`, e trata `request->profile->identity` como `company_id`. Ou seja, **não dá para só liberar `escola`**: as rotas precisam ser escopadas pela escola do token (ADR 0002). Não verifiquei se o retorno atende ao Figma.
+
+| Necessidade do Figma | Rota existente |
+|---|---|
+| Alunos | `GET /colleges/students`, `GET /colleges/agreements` |
+| Estagiários (lista) | `GET /contracts/paginate` |
+| Detalhes do estágio | `GET /contracts/{id}`, `/{id}/reports`, `/{id}/assessments`, `/contract-flow/{contract_id}` |
+| Declaração de matrícula, 4ª via, cartas | `GET /contracts/enrollment-certificate/{id}`, `/fourth-copy/{id}`, `/terminate-letter/{id}`, `/completion-letter/{id}` |
+| Exportar contratos | `GET /contracts/export`, `/contracts/download/zip/{filename}` |
+| Solicitar rescisão | `PUT /contracts/rescission/{contract_id}`, `GET /contracts/rescission/rescission-reasons` |
+| Editar informações de contrato | `PUT /contracts/general-informations`, `/scholarship-amount`, `/activities`, `/schedule-of-activities` |
+| Vagas abertas | `GET /vacancies/list`. O código traz o comentário "Change the verification to allow access only to school profiles", ou seja, já foi pensada para escola |
+| Perfil dos estagiários | Sem rota para escola. O painel de empresa recebe dashboards por link de BI (`GET /companies/bi/active-contracts`, `/kpi`, `/internship-reports`). O Perfil provavelmente segue esse modelo (BI embutido), mas é hipótese a confirmar |
+
+Sem rota equivalente que eu tenha achado: **Convênios** (documentos no S3), **Alterar senha** via Zitadel e **Editar cadastro da escola**.
 
 ## Fora do escopo (a confirmar)
 
@@ -111,7 +130,7 @@ Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato, 
 ## Decisões tomadas em 2026-11-26
 
 1. **Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato e Compartilhar vaga entram na v1.** Como o corte é único, o corte só acontece com esses itens prontos. A trilha paralela de descoberta deixa de ser opcional.
-2. **ADR 0004 atualizada:** as exportações novas do Figma (contratos, declarações de matrícula, baixar documentos) entram no escopo.
+2. **ADR 0005 substitui a 0004:** as exportações novas do Figma (contratos, declarações de matrícula, baixar documentos) entram no escopo.
 3. **Alterar senha vira uma tela própria do `app-ie`** (item de menu do Figma). A tela chama um endpoint do Laravel, que altera a senha no Zitadel. O Laravel não guarda senha (ADR 0002). Ver Onda 1.
 4. **Editar cadastro da escola entra na v1**, mesmo sem tela no Figma. Depende de design (tela e lugar no menu) e de decisão de produto sobre os campos editáveis. Ver trilha paralela.
 5. **Convênios sem a dica de download.** O texto "Para salvar, clique com o botão direito..." do legado não é portado, porque a página do Figma já exibe o arquivo. Não há aviso de convênio a portar. **Minha decisão, a confirmar:** incluir um estado vazio ("nenhum convênio disponível"), que o legado não tinha, a ser desenhado pelo design.
@@ -122,6 +141,7 @@ Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato, 
 2. **Tela de Alunos:** ainda não vi o conteúdo completo. Conferir antes da Onda 2.
 3. **Alterar senha:** o Zitadel permite trocar senha exigindo a senha atual? Se a política da empresa exigir 2FA ou outra regra, a tela precisa respeitá-la. Back confirma.
 4. **Impacto da hierarquia:** se a discussão paralela mudar o schema, revisar a ADR 0003 e as Ondas 0 e 2.
+5. **Perfil de acesso da escola no Laravel:** as rotas existentes assumem `empresa` e têm IDs de escola fixos no código. O back decide se cria um perfil próprio (por exemplo `college-profile`) com rotas escopadas pelo `collegeId` do token, ou adapta as rotas atuais. Isso define quanto trabalho de back há nas Ondas 2, 3 e 4.
 
 ## Fica para quem for planejar
 
