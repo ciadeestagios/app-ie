@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita, com pontos em aberto listados abaixo
+Proposto. Os pontos em aberto listados abaixo precisam ser resolvidos antes da aprovação.
 
 ## Contexto
 

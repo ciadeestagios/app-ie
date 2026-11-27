@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita
+Proposto
 
 ## Contexto
 

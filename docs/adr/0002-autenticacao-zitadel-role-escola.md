@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposta. A direção está decidida (Zitadel, role `escola`, perfil de acesso próprio), mas os pontos listados em "Pontos em aberto" bloqueiam o corte. A ADR passa a `Aceita` quando eles estiverem resolvidos.
+Proposto. A direção está decidida (Zitadel, role `escola`, perfil de acesso próprio), mas os pontos listados em "Pontos em aberto" bloqueiam o corte. A ADR passa a `Aprovado` quando eles estiverem resolvidos.
 
 ## Contexto
 

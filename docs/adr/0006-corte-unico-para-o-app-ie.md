@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposta. A decisão do corte único foi tomada, mas o plano de volta e os critérios de liberação ainda não foram definidos.
+Proposto. A decisão do corte único foi tomada, mas o plano de volta e os critérios de liberação ainda não foram definidos.
 
 ## Contexto
 

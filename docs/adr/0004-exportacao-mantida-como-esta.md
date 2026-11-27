@@ -2,7 +2,7 @@
 
 ## Status
 
-Substituída pela [0005](0005-exportacoes-ampliadas-conforme-figma.md) em 2026-11-26. O texto abaixo é o original, preservado.
+Obsoleto, substituído pelo ADR-0005 (ver [0005](0005-exportacoes-ampliadas-conforme-figma.md)), em 2026-11-26. O texto abaixo é o original, preservado como histórico.
 
 ## Contexto
 

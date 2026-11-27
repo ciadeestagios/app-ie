@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita, com pontos em aberto listados abaixo. Substitui a [0004](0004-exportacao-mantida-como-esta.md).
+Proposto. Os pontos em aberto listados abaixo precisam ser resolvidos antes da aprovação. Substitui a [0004](0004-exportacao-mantida-como-esta.md).
 
 ## Contexto
 
