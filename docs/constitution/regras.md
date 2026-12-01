@@ -19,4 +19,4 @@ Uma regra que vem de um ADR `Proposto` entra junto com ele e só passa a valer q
 ## Como verificar
 
 - Regras 1 e 2: teste que falha se algum arquivo em `src/` (fora do BFF) usar `API_URL` ou uma URL do Zend.
-- Regra 3: teste do BFF que envia `college_id` e `is_college` e confirma que não chegam ao Laravel (Task 3 do plano da Onda 0).
+- Regra 3: teste do BFF que envia `college_id` e `is_college` e confirma que não chegam ao Laravel (Task 4 do plano da Fase 0).

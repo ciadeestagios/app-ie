@@ -47,13 +47,13 @@ A seção "TAREFAS" do próprio Figma pede big numbers na aba de Estagiários at
 
 | Abordagem | Trade-off | Resultado |
 |---|---|---|
-| A. Ondas por dependência de backend | Paraleliza bem, mas não destaca o risco | **Escolhida, combinada com C** |
+| A. Fases por dependência de backend | Paraleliza bem, mas não destaca o risco | **Escolhida, combinada com C** |
 | B. Fatias verticais por uso | Valor cedo, pouco útil com corte único | Descartada |
-| C. Risco primeiro | Expõe incertezas cedo | **Escolhida dentro das ondas e na trilha paralela** |
+| C. Risco primeiro | Expõe incertezas cedo | **Escolhida dentro das fases e na trilha paralela** |
 
-## Ondas
+## Fases
 
-### Onda 0 — Fundação (bloqueia todo o resto)
+### Fase 0 — Fundação (bloqueia todo o resto)
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
@@ -62,7 +62,7 @@ A seção "TAREFAS" do próprio Figma pede big numbers na aba de Estagiários at
 | **Hierarquia pai/filha** | **Nada por ora**: a coluna `parent` existe mas nenhuma das 6.873 escolas a usa em produção (consulta de 2026-12-01). Ver ADR 0003 | n/a | Baixo |
 | **Casca do app** | n/a | Next.js + shadcn, header, menu lateral do Figma, estados de loading/erro/vazio | Baixo |
 
-### Trilha paralela — Descoberta do que é novo (começa junto com a Onda 0)
+### Trilha paralela — Descoberta do que é novo (começa junto com a Fase 0)
 
 São itens sem equivalente no legado. Não dá para estimar nem construir sem decisão de produto, e como o corte é único, **atrasam o corte se descobertos tarde**. Back e produto começam já; o front só entra quando houver contrato de API.
 
@@ -74,7 +74,7 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 | **Compartilhar vaga** | Compartilha como: link, e-mail, WhatsApp? | Baixo |
 | **Editar cadastro da escola** | **Sem tela no Figma**: design precisa desenhar e dizer onde fica no menu. Quais campos a escola pode editar? Há validação (ex. CNPJ) e quem aprova a mudança? No legado só existe o formulário (`Form_Escola`), sem salvamento localizado. Escrita sobre `escolas`, sem mudança de schema (ADR 0003) | Médio |
 
-### Onda 1 — Leituras simples
+### Fase 1 — Leituras simples
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
@@ -82,7 +82,7 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 | **Convênios** | Lista de documentos da escola e dos campi (até 5 anexos no S3) com URL de acesso | Lista expansível com visualizador de PDF/imagem | Médio: acesso ao S3 |
 | **Alterar senha** | Endpoint escopado ao usuário logado que troca a senha no Zitadel (sem guardar senha no Laravel) | Tela com senha atual, nova e confirmação, com validação ao sair do campo | Médio: integração nova com o Zitadel |
 
-### Onda 2 — Telas pesadas (ordem interna por risco)
+### Fase 2 — Telas pesadas (ordem interna por risco)
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
@@ -91,7 +91,7 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 | **Estagiários inativos** (`F,R,C`) | Mesmo endpoint com outro filtro | Reaproveita a tela de ativos | Baixo |
 | **Alunos** | Alunos da escola (curso, campus, previsão de formação). Base: `GET /colleges/students`, a adaptar | Tabela com paginação | Médio |
 
-### Onda 3 — Exportações e downloads
+### Fase 3 — Exportações e downloads
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
@@ -99,7 +99,7 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 | **Baixar documentos** (por estagiário) | Endpoint de documentos do estágio | Ação na linha da tabela | Médio |
 | **Exportar todos os contratos** e **todas as declarações de matrícula** | Geração em lote, com aviso de declarações faltantes | Botões e diálogo de confirmação | **Alto**: volume e tempo de geração (pode precisar ser assíncrono) |
 
-### Onda 4 — Itens da trilha paralela (confirmados na v1)
+### Fase 4 — Itens da trilha paralela (confirmados na v1)
 
 Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato, Compartilhar vaga e Editar cadastro da escola entram aqui, assim que tiverem decisão e contrato de API. Bloqueiam o corte.
 
@@ -131,17 +131,17 @@ Sem rota equivalente que eu tenha achado: **Convênios** (documentos no S3), **A
 
 1. **Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato e Compartilhar vaga entram na v1.** Como o corte é único, o corte só acontece com esses itens prontos. A trilha paralela de descoberta deixa de ser opcional.
 2. **ADR 0005 substitui a 0004:** as exportações novas do Figma (contratos, declarações de matrícula, baixar documentos) entram no escopo.
-3. **Alterar senha vira uma tela própria do `app-ie`** (item de menu do Figma). A tela chama um endpoint do Laravel, que altera a senha no Zitadel. O Laravel não guarda senha (ADR 0002). Ver Onda 1.
+3. **Alterar senha vira uma tela própria do `app-ie`** (item de menu do Figma). A tela chama um endpoint do Laravel, que altera a senha no Zitadel. O Laravel não guarda senha (ADR 0002). Ver Fase 1.
 4. **Editar cadastro da escola entra na v1**, mesmo sem tela no Figma. Depende de design (tela e lugar no menu) e de decisão de produto sobre os campos editáveis. Ver trilha paralela.
 5. **Convênios sem a dica de download.** O texto "Para salvar, clique com o botão direito..." do legado não é portado, porque a página do Figma já exibe o arquivo. Não há aviso de convênio a portar. **Minha decisão, a confirmar:** incluir um estado vazio ("nenhum convênio disponível"), que o legado não tinha, a ser desenhado pelo design.
 
 ## Decisões de produto em aberto
 
 1. **Editar cadastro da escola:** quais campos são editáveis, qual a validação e se há aprovação. Design precisa entregar a tela. No legado a tela é órfã (nenhum link do painel leva a ela) e só tem o formulário, então não há regra a copiar.
-2. **Tela de Alunos:** ainda não vi o conteúdo completo. Conferir antes da Onda 2.
+2. **Tela de Alunos:** ainda não vi o conteúdo completo. Conferir antes da Fase 2.
 3. **Alterar senha:** o Zitadel permite trocar senha exigindo a senha atual? Se a política da empresa exigir 2FA ou outra regra, a tela precisa respeitá-la. Back confirma.
-4. **Impacto de mudança de schema:** se a discussão paralela mudar o modelo de dados, revisar a ADR 0003 e as Ondas 0 e 2. A hierarquia pai/filha não tem dados em produção (ADR 0003).
-5. **Perfil de acesso da escola no Laravel:** as rotas existentes assumem `empresa` e têm IDs de escola fixos no código. O back decide se cria um perfil próprio (por exemplo `college-profile`) com rotas escopadas pelo `collegeId` do token, ou adapta as rotas atuais. Isso define quanto trabalho de back há nas Ondas 2, 3 e 4.
+4. **Impacto de mudança de schema:** se a discussão paralela mudar o modelo de dados, revisar a ADR 0003 e as Fases 0 e 2. A hierarquia pai/filha não tem dados em produção (ADR 0003).
+5. **Perfil de acesso da escola no Laravel:** as rotas existentes assumem `empresa` e têm IDs de escola fixos no código. O back decide se cria um perfil próprio (por exemplo `college-profile`) com rotas escopadas pelo `collegeId` do token, ou adapta as rotas atuais. Isso define quanto trabalho de back há nas Fases 2, 3 e 4.
 
 ## Fica para quem for planejar
 
