@@ -59,7 +59,7 @@ A seção "TAREFAS" do próprio Figma pede big numbers na aba de Estagiários at
 |---|---|---|---|
 | **Login Zitadel (`escola`)** | Generalizar `SsoRoleMap` e `SsoJitProvisioning` para `College`; resolver escola por `collegeId` e gravar no Zitadel | OAuth/PKCE, sessão, proteção de rotas | **Alto**: mexe em código usado por `empresa` |
 | **Escopo por `college_id`** | Todas as rotas escopadas pela escola do login. As rotas existentes de contratos e alunos usam o middleware `protected:company-profile`, que hoje só aceita a role `empresa`: precisa aceitar `escola` e filtrar pela escola do token | Cliente HTTP único | Médio |
-| **Hierarquia pai/filha** | `parent()/children()` em `College.php` | n/a | Médio |
+| **Hierarquia pai/filha** | **Nada por ora**: a coluna `parent` existe mas nenhuma das 6.873 escolas a usa em produção (consulta de 2026-12-01). Ver ADR 0003 | n/a | Baixo |
 | **Casca do app** | n/a | Next.js + shadcn, header, menu lateral do Figma, estados de loading/erro/vazio | Baixo |
 
 ### Trilha paralela — Descoberta do que é novo (começa junto com a Onda 0)
@@ -86,10 +86,10 @@ São itens sem equivalente no legado. Não dá para estimar nem construir sem de
 
 | Item | Laravel entrega | Front faz | Risco |
 |---|---|---|---|
-| **Estagiários ativos** | Contratos da escola e das filhas com filtros e paginação (base: `GET /contracts/paginate`, a adaptar); **totais** (total, pendentes, ativos, aguardando início); status do contrato | 4 cards, filtros, tabela paginada, status coloridos | **Alto**: performance e regras de status (`A,P`) |
+| **Estagiários ativos** | Contratos da escola com filtros e paginação (base: `GET /contracts/paginate`, a adaptar); **totais** (total, pendentes, ativos, aguardando início); status do contrato | 4 cards, filtros, tabela paginada, status coloridos | **Alto**: performance e regras de status (`A,P`) |
 | **Detalhes do estágio** (leitura) | Contrato, supervisor, vaga, relatórios, declaração e documentos do contrato | Página com blocos expansíveis | Médio/alto: junta várias fontes |
 | **Estagiários inativos** (`F,R,C`) | Mesmo endpoint com outro filtro | Reaproveita a tela de ativos | Baixo |
-| **Alunos** | Alunos da escola e das filhas (curso, campus, previsão de formação). Base: `GET /colleges/students`, a adaptar | Tabela com paginação | Médio: depende da hierarquia |
+| **Alunos** | Alunos da escola (curso, campus, previsão de formação). Base: `GET /colleges/students`, a adaptar | Tabela com paginação | Médio |
 
 ### Onda 3 — Exportações e downloads
 
@@ -140,7 +140,7 @@ Sem rota equivalente que eu tenha achado: **Convênios** (documentos no S3), **A
 1. **Editar cadastro da escola:** quais campos são editáveis, qual a validação e se há aprovação. Design precisa entregar a tela. No legado a tela é órfã (nenhum link do painel leva a ela) e só tem o formulário, então não há regra a copiar.
 2. **Tela de Alunos:** ainda não vi o conteúdo completo. Conferir antes da Onda 2.
 3. **Alterar senha:** o Zitadel permite trocar senha exigindo a senha atual? Se a política da empresa exigir 2FA ou outra regra, a tela precisa respeitá-la. Back confirma.
-4. **Impacto da hierarquia:** se a discussão paralela mudar o schema, revisar a ADR 0003 e as Ondas 0 e 2.
+4. **Impacto de mudança de schema:** se a discussão paralela mudar o modelo de dados, revisar a ADR 0003 e as Ondas 0 e 2. A hierarquia pai/filha não tem dados em produção (ADR 0003).
 5. **Perfil de acesso da escola no Laravel:** as rotas existentes assumem `empresa` e têm IDs de escola fixos no código. O back decide se cria um perfil próprio (por exemplo `college-profile`) com rotas escopadas pelo `collegeId` do token, ou adapta as rotas atuais. Isso define quanto trabalho de back há nas Ondas 2, 3 e 4.
 
 ## Fica para quem for planejar

@@ -21,6 +21,8 @@ Isso faz toda feature do escopo ser exigida antes do corte, inclusive as que nã
 
 As escolas passam do painel do Zend para o `app-ie` em uma única data. O `app-ie` precisa ter paridade com o legado e entregar o que o Figma define antes dessa data.
 
+**Plano de volta:** se necessário, o painel antigo do Zend é trazido de volta. Como o banco é compartilhado e o `app-ie` não muda o schema (ver [0003](0003-reaproveitar-modelo-de-dados-existente.md)), os dados criados no painel novo continuam visíveis no antigo.
+
 ## Consequências
 
 - Todo item do escopo bloqueia o corte, inclusive os de maior incerteza. A trilha paralela de descoberta deve começar cedo.
@@ -28,7 +30,7 @@ As escolas passam do painel do Zend para o `app-ie` em uma única data. O `app-i
 
 ## Pontos em aberto
 
-1. **Plano de volta.** Se o corte falhar, as escolas voltam ao painel do Zend? Isso exige o Zend no ar e com acesso por senha própria durante algum período.
-2. **Período do Zend.** Por quanto tempo o painel de escola do Zend continua disponível depois do corte, e quando é desligado.
+1. **Gatilho e responsável pelo plano de volta.** Quais sinais acionam a volta (ex. percentual de IEs sem conseguir entrar, falha no endpoint de migração) e quem decide.
+2. **Por quanto tempo o Zend continua restaurável.** O painel antigo precisa continuar publicável (código, deploy e rota de login das escolas) até quando? A volta só é rápida se ele não for desmontado logo após o corte.
 3. **Critério de liberação.** Quais condições precisam ser verdadeiras para autorizar o corte (contas criadas, paridade validada, endpoints em produção).
 4. **Comunicação às escolas.** Quem avisa as escolas, com que antecedência e com que instruções de acesso.

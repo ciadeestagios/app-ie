@@ -27,7 +27,7 @@ O Laravel já modela o domínio de escola: `College`, `Campus` e `Contract` (com
 
 O `app-ie` nunca chama o Zend (`ciadeestagios`/`app-sgce-legacy`), nem para leitura nem para escrita. Toda a comunicação com o backend passa pela API do Laravel, seguindo o padrão do `empresa`: o navegador fala com rotas do próprio `app-ie` (BFF), que repassam o token ao Laravel. O navegador não chama o Laravel diretamente.
 
-Qualquer funcionalidade que dependa de algo que o Laravel ainda não expõe para escola (ex. hierarquia pai/filha, ver [0003](0003-reaproveitar-modelo-de-dados-existente.md), ou um perfil de acesso da escola, ver [0002](0002-autenticacao-zitadel-role-escola.md)) é construída como rota nova ou adaptada no Laravel, nunca como chamada direta ao Zend a partir do `app-ie`.
+Qualquer funcionalidade que dependa de algo que o Laravel ainda não expõe para escola (ex. um perfil de acesso da escola, ver [0002](0002-autenticacao-zitadel-role-escola.md), ou as rotas de escola escopadas pelo token) é construída como rota nova ou adaptada no Laravel, nunca como chamada direta ao Zend a partir do `app-ie`.
 
 ## Consequências
 
