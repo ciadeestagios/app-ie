@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposto. Os pontos em aberto listados abaixo precisam ser resolvidos antes da aprovação. Substitui a [0004](0004-exportacao-mantida-como-esta.md).
+Proposto, aguardando a revisão do time em pull request. Substitui a [0004](0004-exportacao-mantida-como-esta.md).
 
 ## Contexto
 
@@ -25,6 +25,9 @@ O Laravel já tem `GET /contracts/export` e `GET /contracts/download/zip/{filena
 - Mantêm-se as exportações do legado: grid de alunos com *followup* e grid de estagiários com cache de 1h.
 - Entram as exportações novas do Figma: todos os contratos, todas as declarações de matrícula e download de documentos por estagiário.
 - Tudo é consumido pela API do Laravel, conforme [0001](0001-app-ie-consome-apenas-laravel.md), com o escopo da escola vindo do token (0002).
+- **Limite e modo de geração:** o limite é o mesmo do painel antigo. No legado ele é o parâmetro `grid_default_row_limit` (tabela `parametros`, valor inicial 20; o valor atual em produção deve ser confirmado), usado como tamanho do bloco: a exportação é gerada em blocos por requisição, e o legado acumula os blocos no cache até o download. O código legado lido não impõe um teto ao total. O mesmo limite vale para as exportações novas.
+- **Quem baixa:** usuários com acesso ao painel (a própria IE) e usuários da Companhia de Estágios.
+- **Cache:** o cache das exportações é escopado pela escola e invalidado quando um contrato muda (o legado já inclui o id da escola na chave do cache, com validade de 1h). Em **desenvolvimento o cache não é respeitado**: deve poder ser desligado por ambiente.
 
 ## Consequências
 
@@ -32,9 +35,3 @@ O Laravel já tem `GET /contracts/export` e `GET /contracts/download/zip/{filena
 - O diálogo de declarações faltantes exige que o Laravel informe quantos estagiários não têm declaração anexada.
 - Sem mudança de schema (ver [0003](0003-reaproveitar-modelo-de-dados-existente.md)).
 - **Custo:** gerar todas as declarações em lote tende a ser pesado e a estourar o tempo de uma requisição.
-
-## Pontos em aberto
-
-1. **Volume e modo de geração.** Qual o limite de contratos por exportação? A geração em lote é síncrona ou por job com notificação e download posterior?
-2. **Acesso aos arquivos gerados.** Quem pode baixar o arquivo, por quanto tempo ele fica disponível e como se garante que uma escola não acesse o arquivo de outra? Há dados pessoais de alunos (LGPD).
-3. **Cache de 1h.** O cache da exportação de estagiários respeita o escopo da escola e é invalidado quando um contrato muda? Do contrário, a escola vê dados defasados.
