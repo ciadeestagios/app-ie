@@ -4,7 +4,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 
-O **Painel das IEs** é a interface onde as instituições de ensino acompanham seus estudantes e estagiários na Companhia de Estágios. É um front-end Next.js (App Router), sem banco de dados próprio, que consome apenas a API do Laravel por rotas do próprio `app-ie` (BFF). Ele nunca chama o Zend (ver [ADR 0001](docs/adr/0001-app-ie-consome-apenas-laravel.md) e a [constituição](docs/constitution/regras.md)).
+O **Painel das IEs** é a interface onde as instituições de ensino acompanham seus estudantes e estagiários na Companhia de Estágios. É um front-end Next.js (App Router), sem banco de dados próprio, que consome apenas a API do Laravel por rotas do próprio `app-ie` (BFF). Ele nunca chama o Zend (ADR 0001).
 
 ## Estrutura
 
@@ -18,7 +18,6 @@ app-ie/
 │   ├── architecture/     # regra de importação entre as camadas, usada pelo teste
 │   ├── __tests__/        # testes de arquitetura e do proxy
 │   └── proxy.ts          # lê ?lang= e repassa o idioma no cabeçalho x-locale
-├── docs/                 # ADRs (adr/) e constituição do projeto (constitution/)
 └── .jest/                # setup do Jest
 ```
 
@@ -52,7 +51,7 @@ Por enquanto o projeto não precisa de variáveis de ambiente.
 
 Os componentes ficam em `src/components`, em quatro camadas, da mais baixa para a mais alta: `atoms`, `molecules`, `organisms` e `templates`. **A importação só desce**: uma camada importa apenas de camadas abaixo dela, nunca da mesma camada nem de uma superior. Os componentes do shadcn são atoms (`components.json` aponta `ui` para `@/components/atoms`).
 
-A regra é imposta de duas formas: pelo teste `src/__tests__/architecture.test.ts` e pelo `no-restricted-imports` do `eslint.config.mjs`.
+A regra é imposta pelo teste `src/__tests__/architecture.test.ts`, que cobre qualquer import (inclusive relativo para a mesma camada), e reforçada no editor e no `npm run lint` pelo `no-restricted-imports` do `eslint.config.mjs`, que bloqueia imports para camadas superiores e para a mesma camada por caminho de pasta, mas não pega `./outro-atom`.
 
 ### Idiomas
 
@@ -73,7 +72,3 @@ A mensagem começa com a chave do card, em Conventional Commits em português, e
 - [next-intl](https://next-intl.dev/)
 - [Jest](https://jestjs.io/) e [Testing Library](https://testing-library.com/)
 - ESLint, Prettier e commitlint
-
-## Decisões
-
-As decisões de arquitetura ficam em [`docs/adr/`](docs/adr) e as regras que valem para todas as entregas em [`docs/constitution/`](docs/constitution).

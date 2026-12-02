@@ -40,7 +40,11 @@ export function layerOfImport(
   specifier: string
 ): Layer | null {
   if (specifier.startsWith("@/")) {
-    return layerOfPath(`src/${specifier.slice(2)}`);
+    return layerOfPath(path.posix.normalize(`src/${specifier.slice(2)}`));
+  }
+  // Com `baseUrl: "."`, `src/components/...` também é um import válido.
+  if (specifier.startsWith("src/")) {
+    return layerOfPath(path.posix.normalize(specifier));
   }
   if (specifier.startsWith(".")) {
     const resolved = path.posix.join(path.posix.dirname(filePath), specifier);

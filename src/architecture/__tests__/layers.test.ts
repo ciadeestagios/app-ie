@@ -71,6 +71,32 @@ describe("findLayerViolations", () => {
     expect(violations[0]).toMatchObject({ file: path, specifier });
   });
 
+  it.each([
+    ["alias com ..", "@/components/atoms/../molecules/m"],
+    ["prefixo src/", "src/components/molecules/m"],
+  ])("detecta import por %s", (_name, specifier) => {
+    const violations = findLayerViolations([
+      file("src/components/atoms/a.tsx", specifier),
+    ]);
+
+    expect(violations).toHaveLength(1);
+  });
+
+  it("detecta import em várias linhas, de tipo e re-export nomeado", () => {
+    const violations = findLayerViolations([
+      {
+        path: "src/components/atoms/a.tsx",
+        content: [
+          'import {\n  A,\n  B,\n} from "@/components/molecules/m";',
+          'import type { T } from "@/components/organisms/o";',
+          'export { C } from "../templates/t";',
+        ].join("\n"),
+      },
+    ]);
+
+    expect(violations).toHaveLength(3);
+  });
+
   it("detecta import dinâmico e re-export", () => {
     const violations = findLayerViolations([
       {

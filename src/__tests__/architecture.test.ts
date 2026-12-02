@@ -23,6 +23,7 @@ describe("arquitetura (Atomic Design)", () => {
       content: fs.readFileSync(full, "utf8"),
     }));
 
+    expect(files.length).toBeGreaterThan(0);
     expect(findLayerViolations(files)).toEqual([]);
   });
 });
