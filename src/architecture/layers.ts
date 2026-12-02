@@ -1,9 +1,15 @@
 import path from "node:path";
+import ts from "typescript";
 
-/** Camadas do Atomic Design, da mais baixa para a mais alta. */
-export const layers = ["atoms", "molecules", "organisms", "templates"] as const;
+import layersConfig from "./layers.json";
 
-export type Layer = (typeof layers)[number];
+/**
+ * Camadas do Atomic Design, da mais baixa para a mais alta. A lista mora no
+ * JSON porque o `eslint.config.mjs` lê a mesma fonte.
+ */
+export const layers: readonly Layer[] = layersConfig.layers;
+
+export type Layer = string;
 
 export type SourceFile = { path: string; content: string };
 
@@ -14,21 +20,25 @@ export type Violation = {
   importedLayer: Layer;
 };
 
-const IMPORT_PATTERN =
-  /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
-
 const LAYER_PATTERN = new RegExp(
   `^src/components/(${layers.join("|")})(?:/|$)`
 );
 
+/**
+ * Lê os imports pelo parser do TypeScript, que ignora comentários e strings e
+ * cobre `import`, `export ... from`, `import()` (inclusive com crase) e
+ * `require`.
+ */
 function extractImports(content: string): string[] {
-  return Array.from(content.matchAll(IMPORT_PATTERN), (match) => match[1]);
+  return ts
+    .preProcessFile(content, true, true)
+    .importedFiles.map((imported) => imported.fileName);
 }
 
 /** Camada à qual um caminho (relativo à raiz do projeto) pertence, se houver. */
 function layerOfPath(filePath: string): Layer | null {
-  const match = filePath.match(LAYER_PATTERN);
-  return (match?.[1] as Layer) ?? null;
+  // O grupo do regex só captura nomes de `layers`.
+  return filePath.match(LAYER_PATTERN)?.[1] ?? null;
 }
 
 /**
@@ -49,14 +59,16 @@ function resolveImportPath(filePath: string, specifier: string): string | null {
   return null;
 }
 
-function isTestFile(filePath: string) {
+/** Espelha os `ignores` do `eslint.config.mjs`: testes ficam fora da regra. */
+function isTestFile(filePath: string): boolean {
   return (
     /(^|\/)__tests__\//.test(filePath) || /\.test\.[tj]sx?$/.test(filePath)
   );
 }
 
-function isSameOrHigher(layer: Layer, reference: Layer) {
-  return layers.indexOf(layer) >= layers.indexOf(reference);
+/** Importar de uma camada igual ou superior à do arquivo é proibido. */
+function isForbiddenImport(imported: Layer, importer: Layer): boolean {
+  return layers.indexOf(imported) >= layers.indexOf(importer);
 }
 
 function findFileViolations({ path: filePath, content }: SourceFile) {
@@ -65,8 +77,10 @@ function findFileViolations({ path: filePath, content }: SourceFile) {
 
   return extractImports(content).flatMap((specifier): Violation[] => {
     const importedPath = resolveImportPath(filePath, specifier);
-    const importedLayer = importedPath && layerOfPath(importedPath);
-    if (!importedLayer || !isSameOrHigher(importedLayer, fileLayer)) return [];
+    const importedLayer = importedPath ? layerOfPath(importedPath) : null;
+    if (!importedLayer || !isForbiddenImport(importedLayer, fileLayer)) {
+      return [];
+    }
 
     return [{ file: filePath, specifier, fileLayer, importedLayer }];
   });

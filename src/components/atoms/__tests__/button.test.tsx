@@ -4,7 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { Button } from "@/components/atoms/button";
 
 describe("Button", () => {
-  it("renderiza o texto e dispara o clique", async () => {
+  it("renderiza o texto", () => {
+    render(<Button>Salvar</Button>);
+
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+  });
+
+  it("dispara onClick ao clicar", async () => {
     const onClick = jest.fn();
     render(<Button onClick={onClick}>Salvar</Button>);
 

@@ -35,17 +35,17 @@ Por enquanto o projeto não precisa de variáveis de ambiente.
 
 ### Scripts
 
-| Script                  | O que faz                                 |
-| ----------------------- | ----------------------------------------- |
-| `npm run dev`           | Servidor de desenvolvimento               |
-| `npm run build`         | Build de produção (gera a pasta `build/`) |
-| `npm start`             | Sobe o build de produção                  |
-| `npm run lint`          | ESLint                                    |
-| `npm run typecheck`     | Checagem de tipos com `tsc`               |
-| `npm run fix`           | Corrige o que o ESLint consegue           |
-| `npm test`              | Testes com Jest e cobertura               |
-| `npm run test:coverage` | Testes com cobertura                      |
-| `npm run test:watch`    | Testes em modo observação                 |
+| Script                  | O que faz                                        |
+| ----------------------- | ------------------------------------------------ |
+| `npm run dev`           | Servidor de desenvolvimento                      |
+| `npm run build`         | Build de produção (gera a pasta `build/`)        |
+| `npm start`             | Sobe o build de produção                         |
+| `npm run lint`          | ESLint                                           |
+| `npm run typecheck`     | Checagem de tipos com `tsc`                      |
+| `npm run fix`           | Corrige o que o ESLint consegue                  |
+| `npm test`              | Testes com cobertura, limitado a 50% dos núcleos |
+| `npm run test:coverage` | Testes com cobertura, usando todos os núcleos    |
+| `npm run test:watch`    | Testes em modo observação                        |
 
 ### Atomic Design
 

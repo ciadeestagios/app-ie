@@ -1,4 +1,8 @@
-import { compareMessages, flattenMessages } from "@/i18n/keys";
+import {
+  compareMessages,
+  findEmptyMessages,
+  flattenMessages,
+} from "@/i18n/keys";
 
 describe("flattenMessages", () => {
   it("achata chaves aninhadas", () => {
@@ -21,14 +25,25 @@ describe("compareMessages", () => {
     });
   });
 
-  it("acusa chave que existe no idioma de referência e falta no outro idioma", () => {
+  it("acusa chave que falta", () => {
     expect(compareMessages(reference, { c: "2" }).missing).toEqual(["a.b"]);
   });
 
-  it("acusa chave que sobra e valor vazio", () => {
-    const result = compareMessages(reference, { "a.b": " ", c: "2", z: "3" });
+  it("acusa chave que sobra", () => {
+    const result = compareMessages(reference, { "a.b": "1", c: "2", z: "3" });
 
     expect(result.extra).toEqual(["z"]);
+  });
+
+  it("acusa valor vazio", () => {
+    const result = compareMessages(reference, { "a.b": " ", c: "2" });
+
     expect(result.empty).toEqual(["a.b"]);
+  });
+});
+
+describe("findEmptyMessages", () => {
+  it("devolve as chaves com valor vazio ou só espaços", () => {
+    expect(findEmptyMessages({ a: "", b: "  ", c: "ok" })).toEqual(["a", "b"]);
   });
 });

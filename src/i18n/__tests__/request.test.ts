@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 
 import requestConfig from "@/i18n/request";
+import { LOCALE_HEADER } from "@/i18n/locales";
 import en from "@/i18n/messages/en.json";
 import pt from "@/i18n/messages/pt.json";
 
@@ -13,7 +14,7 @@ jest.mock("next-intl/server", () => ({
 
 const mockHeaders = (locale: string | null) =>
   (headers as jest.Mock).mockResolvedValue(
-    new Headers(locale ? { "x-locale": locale } : {})
+    new Headers(locale ? { [LOCALE_HEADER]: locale } : {})
   );
 
 const run = () =>

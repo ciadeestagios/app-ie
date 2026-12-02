@@ -4,6 +4,7 @@ const createJestConfig = nextJest({ dir: "./" });
 
 const customJestConfig = {
   setupFilesAfterEnv: ["<rootDir>/.jest/jest.setup.ts"],
+  // Permite imports como "src/components/..." (o tsconfig tem `baseUrl: "."`).
   moduleDirectories: ["node_modules", "<rootDir>/"],
   testEnvironment: "jest-environment-jsdom",
   moduleNameMapper: {

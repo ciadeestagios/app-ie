@@ -23,10 +23,13 @@ function readSourceFiles(dir: string): SourceFile[] {
 }
 
 describe("arquitetura (Atomic Design)", () => {
-  it("nenhuma camada importa de camada igual ou superior", () => {
-    const files = readSourceFiles("src/components");
+  const files = readSourceFiles("src/components");
 
+  it("encontra arquivos para verificar", () => {
     expect(files.length).toBeGreaterThan(0);
+  });
+
+  it("nenhuma camada importa de camada igual ou superior", () => {
     expect(findLayerViolations(files)).toEqual([]);
   });
 });

@@ -1,9 +1,11 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 
+import { LOCALE_HEADER } from "@/i18n/locales";
 import { proxy } from "@/proxy";
 
-const FORWARDED = "x-middleware-request-x-locale";
+// O Next expõe os cabeçalhos repassados à requisição com este prefixo.
+const FORWARDED = `x-middleware-request-${LOCALE_HEADER}`;
 
 function run(url: string, headers?: HeadersInit) {
   return proxy(new NextRequest(`http://localhost${url}`, { headers }));
@@ -27,8 +29,8 @@ describe("proxy (idioma)", () => {
   });
 
   it("não aceita x-locale vindo do cliente", () => {
-    expect(run("/vagas", { "x-locale": "es" }).headers.get(FORWARDED)).toBe(
-      "pt"
-    );
+    expect(
+      run("/vagas", { [LOCALE_HEADER]: "es" }).headers.get(FORWARDED)
+    ).toBe("pt");
   });
 });

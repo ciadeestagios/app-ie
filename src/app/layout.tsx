@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "app-ie",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common");
+
+  return { title: t("appName") };
+}
 
 export default async function RootLayout({
   children,

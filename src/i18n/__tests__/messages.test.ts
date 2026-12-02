@@ -2,7 +2,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { compareMessages, flattenMessages, type Messages } from "@/i18n/keys";
+import {
+  compareMessages,
+  findEmptyMessages,
+  flattenMessages,
+  type Messages,
+} from "@/i18n/keys";
 import { defaultLocale, locales } from "@/i18n/locales";
 
 const MESSAGES_DIR = path.resolve(__dirname, "../messages");
@@ -27,6 +32,14 @@ describe("paridade das mensagens", () => {
   );
 
   it("o idioma padrão não tem valores vazios", () => {
-    expect(compareMessages(reference, reference).empty).toEqual([]);
+    expect(findEmptyMessages(reference)).toEqual([]);
+  });
+
+  it("não há arquivo de mensagens para idioma fora de `locales`", () => {
+    const files = fs
+      .readdirSync(MESSAGES_DIR)
+      .map((name) => path.parse(name).name);
+
+    expect(files.sort()).toEqual([...locales].sort());
   });
 });
