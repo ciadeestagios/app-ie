@@ -6,7 +6,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 /** Casca das telas: cabeçalho no topo, menu à esquerda e conteúdo ao lado. */
 function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-page">
       <AppHeader />
       <div className="flex flex-1 flex-col md:flex-row">
         <AppSidebar />

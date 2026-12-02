@@ -11,6 +11,7 @@
   --input: #d9dcdf;
   --border: #f0f0f0;
   --header: #ffde73;
+  --page: #f4f5f6;
   --ring: #0c7435;
 }
 
@@ -24,6 +25,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-header: var(--header);
+  --color-page: var(--page);
   --font-sans: var(--font-assistant), sans-serif;
   --color-ring: var(--ring);
 }

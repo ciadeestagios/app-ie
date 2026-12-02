@@ -14,8 +14,8 @@ function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-8 border-b border-border bg-background pt-8 md:w-[302px] md:border-b-0 md:border-r md:pt-12">
-      <nav aria-label={t("menuLabel")} className="pl-10 pr-2">
+    <aside className="flex w-full shrink-0 flex-col gap-8 border-b border-border bg-background pb-8 pt-8 md:w-[302px] md:self-start md:border-b-0 md:border-r md:pt-12">
+      <nav aria-label={t("menuLabel")} className="pl-10">
         <ul>
           {menuItems.map((item) => (
             <li key={item.id}>

@@ -18,9 +18,7 @@ function NavItem({ href, label, icon: Icon, active = false }: NavItemProps) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-10 items-center gap-2.5 px-6 text-sm leading-[22px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-        active
-          ? "border-r-[3px] border-primary bg-accent text-primary"
-          : "text-black/85"
+        active ? "bg-accent text-primary" : "text-black/85"
       )}
     >
       <Icon aria-hidden className="size-3.5 shrink-0" />
