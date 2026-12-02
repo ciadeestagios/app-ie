@@ -1,0 +1,32 @@
+# dependencies
+node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next
+/out
+next-env.d.ts
+
+# production
+/build
+
+# misc
+.DS_Store
+.eslintcache
+*.pem
+
+# debug
+*.log*
+
+# tsc linting
+tsconfig.tsbuildinfo
+
+# Configurações locais.
+.env*
+!example.env
+compose.override.yml
+
+# Gerado automaticamente pelo `next dev`.
+AGENTS.md
