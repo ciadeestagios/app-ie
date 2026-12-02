@@ -1,6 +1,6 @@
 import { findLayerViolations, type SourceFile } from "@/architecture/layers";
 
-const file = (path: string, ...imports: string[]): SourceFile => ({
+const sourceFile = (path: string, ...imports: string[]): SourceFile => ({
   path,
   content: imports.map((i) => `import x from "${i}";`).join("\n"),
 });
@@ -8,14 +8,14 @@ const file = (path: string, ...imports: string[]): SourceFile => ({
 describe("findLayerViolations", () => {
   it("aceita imports que descem de camada", () => {
     const files = [
-      file("src/components/atoms/a.tsx", "react", "@/lib/utils"),
-      file("src/components/molecules/m.tsx", "@/components/atoms/a"),
-      file(
+      sourceFile("src/components/atoms/a.tsx", "react", "@/lib/utils"),
+      sourceFile("src/components/molecules/m.tsx", "@/components/atoms/a"),
+      sourceFile(
         "src/components/organisms/o.tsx",
         "@/components/atoms/a",
         "../molecules/m"
       ),
-      file(
+      sourceFile(
         "src/components/templates/t.tsx",
         "@/components/organisms/o",
         "@/components/molecules/m",
@@ -65,7 +65,7 @@ describe("findLayerViolations", () => {
     ],
     ["template importa template", "src/components/templates/t.tsx", "./u"],
   ])("falha quando %s", (_name, path, specifier) => {
-    const violations = findLayerViolations([file(path, specifier)]);
+    const violations = findLayerViolations([sourceFile(path, specifier)]);
 
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({ file: path, specifier });
@@ -76,7 +76,7 @@ describe("findLayerViolations", () => {
     ["prefixo src/", "src/components/molecules/m"],
   ])("detecta import por %s", (_name, specifier) => {
     const violations = findLayerViolations([
-      file("src/components/atoms/a.tsx", specifier),
+      sourceFile("src/components/atoms/a.tsx", specifier),
     ]);
 
     expect(violations).toHaveLength(1);
@@ -111,7 +111,7 @@ describe("findLayerViolations", () => {
 
   it("ignora arquivos de teste", () => {
     const files = [
-      file("src/components/atoms/__tests__/button.test.tsx", "../button"),
+      sourceFile("src/components/atoms/__tests__/button.test.tsx", "../button"),
     ];
 
     expect(findLayerViolations(files)).toEqual([]);

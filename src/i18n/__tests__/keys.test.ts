@@ -1,4 +1,4 @@
-import { diffKeys, flattenMessages } from "@/i18n/keys";
+import { compareMessages, flattenMessages } from "@/i18n/keys";
 
 describe("flattenMessages", () => {
   it("achata chaves aninhadas", () => {
@@ -10,23 +10,23 @@ describe("flattenMessages", () => {
   });
 });
 
-describe("diffKeys", () => {
-  const base = { "a.b": "x", c: "y" };
+describe("compareMessages", () => {
+  const reference = { "a.b": "x", c: "y" };
 
   it("não acusa nada quando as chaves batem", () => {
-    expect(diffKeys(base, { "a.b": "1", c: "2" })).toEqual({
+    expect(compareMessages(reference, { "a.b": "1", c: "2" })).toEqual({
       missing: [],
       extra: [],
       empty: [],
     });
   });
 
-  it("acusa chave que existe na base e falta no outro idioma", () => {
-    expect(diffKeys(base, { c: "2" }).missing).toEqual(["a.b"]);
+  it("acusa chave que existe no idioma de referência e falta no outro idioma", () => {
+    expect(compareMessages(reference, { c: "2" }).missing).toEqual(["a.b"]);
   });
 
   it("acusa chave que sobra e valor vazio", () => {
-    const result = diffKeys(base, { "a.b": " ", c: "2", z: "3" });
+    const result = compareMessages(reference, { "a.b": " ", c: "2", z: "3" });
 
     expect(result.extra).toEqual(["z"]);
     expect(result.empty).toEqual(["a.b"]);

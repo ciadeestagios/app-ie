@@ -21,34 +21,30 @@ const LAYER_PATTERN = new RegExp(
   `^src/components/(${layers.join("|")})(?:/|$)`
 );
 
-export function extractImports(content: string): string[] {
+function extractImports(content: string): string[] {
   return Array.from(content.matchAll(IMPORT_PATTERN), (match) => match[1]);
 }
 
 /** Camada à qual um caminho (relativo à raiz do projeto) pertence, se houver. */
-export function layerOfPath(filePath: string): Layer | null {
+function layerOfPath(filePath: string): Layer | null {
   const match = filePath.match(LAYER_PATTERN);
   return (match?.[1] as Layer) ?? null;
 }
 
 /**
- * Resolve um import para a camada que ele alcança. Cobre o alias `@/` e os
- * imports relativos; pacotes externos não pertencem a nenhuma camada.
+ * Caminho, relativo à raiz do projeto, que um import alcança. Cobre o alias
+ * `@/`, o prefixo `src/` (válido por causa do `baseUrl: "."`) e os imports
+ * relativos. Pacotes externos não têm caminho no projeto.
  */
-export function layerOfImport(
-  filePath: string,
-  specifier: string
-): Layer | null {
+function resolveImportPath(filePath: string, specifier: string): string | null {
   if (specifier.startsWith("@/")) {
-    return layerOfPath(path.posix.normalize(`src/${specifier.slice(2)}`));
+    return path.posix.normalize(`src/${specifier.slice(2)}`);
   }
-  // Com `baseUrl: "."`, `src/components/...` também é um import válido.
   if (specifier.startsWith("src/")) {
-    return layerOfPath(path.posix.normalize(specifier));
+    return path.posix.normalize(specifier);
   }
   if (specifier.startsWith(".")) {
-    const resolved = path.posix.join(path.posix.dirname(filePath), specifier);
-    return layerOfPath(resolved);
+    return path.posix.join(path.posix.dirname(filePath), specifier);
   }
   return null;
 }
@@ -59,24 +55,27 @@ function isTestFile(filePath: string) {
   );
 }
 
+function isSameOrHigher(layer: Layer, reference: Layer) {
+  return layers.indexOf(layer) >= layers.indexOf(reference);
+}
+
+function findFileViolations({ path: filePath, content }: SourceFile) {
+  const fileLayer = layerOfPath(filePath);
+  if (!fileLayer || isTestFile(filePath)) return [];
+
+  return extractImports(content).flatMap((specifier): Violation[] => {
+    const importedPath = resolveImportPath(filePath, specifier);
+    const importedLayer = importedPath && layerOfPath(importedPath);
+    if (!importedLayer || !isSameOrHigher(importedLayer, fileLayer)) return [];
+
+    return [{ file: filePath, specifier, fileLayer, importedLayer }];
+  });
+}
+
 /**
  * Uma camada só pode importar de camadas abaixo dela. Importar da mesma camada
  * ou de uma superior é violação. Arquivos de teste ficam de fora.
  */
 export function findLayerViolations(files: SourceFile[]): Violation[] {
-  return files.flatMap(({ path: filePath, content }) => {
-    const fileLayer = layerOfPath(filePath);
-    if (!fileLayer || isTestFile(filePath)) return [];
-
-    return extractImports(content).flatMap((specifier) => {
-      const importedLayer = layerOfImport(filePath, specifier);
-      if (
-        !importedLayer ||
-        layers.indexOf(importedLayer) < layers.indexOf(fileLayer)
-      ) {
-        return [];
-      }
-      return [{ file: filePath, specifier, fileLayer, importedLayer }];
-    });
-  });
+  return files.flatMap(findFileViolations);
 }
