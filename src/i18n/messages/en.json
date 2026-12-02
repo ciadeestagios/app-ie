@@ -1,5 +1,17 @@
 {
   "common": {
     "appName": "Institutions Panel"
+  },
+  "shell": {
+    "logoAlt": "Companhia de Estágios",
+    "menuLabel": "Main menu",
+    "menu": {
+      "home": "Home"
+    },
+    "signOut": "Sign out"
+  },
+  "welcome": {
+    "greeting": "Welcome",
+    "greetingWithName": "Welcome, {name}"
   }
 }

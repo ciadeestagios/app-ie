@@ -1,9 +1,18 @@
 import path from "node:path";
 
-/** Camadas do Atomic Design, da mais baixa para a mais alta. */
-export const layers = ["atoms", "molecules", "organisms", "templates"] as const;
+/**
+ * Camadas do projeto, da mais baixa para a mais alta, com a pasta de cada uma:
+ * `ui` (peças genéricas), `layout` (a casca) e `features` (telas e domínios).
+ */
+export const layerDirs = {
+  ui: "src/components/ui",
+  layout: "src/components/layout",
+  features: "src/features",
+} as const;
 
-export type Layer = (typeof layers)[number];
+export type Layer = keyof typeof layerDirs;
+
+export const layers = Object.keys(layerDirs) as Layer[];
 
 export type SourceFile = { path: string; content: string };
 
@@ -17,18 +26,19 @@ export type Violation = {
 const IMPORT_PATTERN =
   /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)["']([^"']+)["']/g;
 
-const LAYER_PATTERN = new RegExp(
-  `^src/components/(${layers.join("|")})(?:/|$)`
-);
-
 export function extractImports(content: string): string[] {
   return Array.from(content.matchAll(IMPORT_PATTERN), (match) => match[1]);
 }
 
 /** Camada à qual um caminho (relativo à raiz do projeto) pertence, se houver. */
 export function layerOfPath(filePath: string): Layer | null {
-  const match = filePath.match(LAYER_PATTERN);
-  return (match?.[1] as Layer) ?? null;
+  return (
+    layers.find(
+      (layer) =>
+        filePath === layerDirs[layer] ||
+        filePath.startsWith(`${layerDirs[layer]}/`)
+    ) ?? null
+  );
 }
 
 /**
@@ -56,8 +66,8 @@ function isTestFile(filePath: string) {
 }
 
 /**
- * Uma camada só pode importar de camadas abaixo dela. Importar da mesma camada
- * ou de uma superior é violação. Arquivos de teste ficam de fora.
+ * Uma camada só pode importar da própria camada ou de camadas abaixo dela.
+ * Importar de uma camada superior é violação. Arquivos de teste ficam de fora.
  */
 export function findLayerViolations(files: SourceFile[]): Violation[] {
   return files.flatMap(({ path: filePath, content }) => {
@@ -68,7 +78,7 @@ export function findLayerViolations(files: SourceFile[]): Violation[] {
       const importedLayer = layerOfImport(filePath, specifier);
       if (
         !importedLayer ||
-        layers.indexOf(importedLayer) < layers.indexOf(fileLayer)
+        layers.indexOf(importedLayer) <= layers.indexOf(fileLayer)
       ) {
         return [];
       }

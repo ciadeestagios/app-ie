@@ -1,25 +1,39 @@
-import { findLayerViolations, type SourceFile } from "@/architecture/layers";
+import {
+  findLayerViolations,
+  layerOfPath,
+  type SourceFile,
+} from "@/architecture/layers";
 
 const file = (path: string, ...imports: string[]): SourceFile => ({
   path,
   content: imports.map((i) => `import x from "${i}";`).join("\n"),
 });
 
+describe("layerOfPath", () => {
+  it("reconhece as três camadas", () => {
+    expect(layerOfPath("src/components/ui/button.tsx")).toBe("ui");
+    expect(layerOfPath("src/components/layout/app-shell.tsx")).toBe("layout");
+    expect(layerOfPath("src/features/welcome/welcome-message.tsx")).toBe(
+      "features"
+    );
+  });
+
+  it("ignora o que está fora das camadas", () => {
+    expect(layerOfPath("src/lib/utils.ts")).toBeNull();
+    expect(layerOfPath("src/components/ui-kit/x.tsx")).toBeNull();
+  });
+});
+
 describe("findLayerViolations", () => {
-  it("aceita imports que descem de camada", () => {
+  it("aceita imports para a mesma camada e para camadas abaixo", () => {
     const files = [
-      file("src/components/atoms/a.tsx", "react", "@/lib/utils"),
-      file("src/components/molecules/m.tsx", "@/components/atoms/a"),
+      file("src/components/ui/a.tsx", "react", "@/lib/utils", "./b"),
+      file("src/components/layout/l.tsx", "@/components/ui/a", "./m"),
       file(
-        "src/components/organisms/o.tsx",
-        "@/components/atoms/a",
-        "../molecules/m"
-      ),
-      file(
-        "src/components/templates/t.tsx",
-        "@/components/organisms/o",
-        "@/components/molecules/m",
-        "@/components/atoms/a"
+        "src/features/welcome/w.tsx",
+        "@/components/ui/a",
+        "@/components/layout/l",
+        "./x"
       ),
     ];
 
@@ -27,43 +41,23 @@ describe("findLayerViolations", () => {
   });
 
   it.each([
+    ["ui importa layout", "src/components/ui/a.tsx", "@/components/layout/l"],
+    ["ui importa feature", "src/components/ui/a.tsx", "@/features/welcome/w"],
     [
-      "atom importa molecule",
-      "src/components/atoms/a.tsx",
-      "@/components/molecules/m",
+      "ui importa layout por caminho relativo",
+      "src/components/ui/a.tsx",
+      "../layout/l",
     ],
     [
-      "atom importa outro atom",
-      "src/components/atoms/a.tsx",
-      "@/components/atoms/b",
+      "layout importa feature",
+      "src/components/layout/l.tsx",
+      "@/features/welcome/w",
     ],
     [
-      "atom importa organism por caminho relativo",
-      "src/components/atoms/a.tsx",
-      "../organisms/o",
+      "layout importa feature por caminho relativo",
+      "src/components/layout/l.tsx",
+      "../../features/welcome/w",
     ],
-    [
-      "atom importa atom por caminho relativo",
-      "src/components/atoms/a.tsx",
-      "./b",
-    ],
-    [
-      "molecule importa molecule",
-      "src/components/molecules/m.tsx",
-      "@/components/molecules/n",
-    ],
-    [
-      "molecule importa organism",
-      "src/components/molecules/m.tsx",
-      "@/components/organisms/o",
-    ],
-    ["organism importa organism", "src/components/organisms/o.tsx", "./p"],
-    [
-      "organism importa template",
-      "src/components/organisms/o.tsx",
-      "@/components/templates/t",
-    ],
-    ["template importa template", "src/components/templates/t.tsx", "./u"],
   ])("falha quando %s", (_name, path, specifier) => {
     const violations = findLayerViolations([file(path, specifier)]);
 
@@ -74,9 +68,9 @@ describe("findLayerViolations", () => {
   it("detecta import dinâmico e re-export", () => {
     const violations = findLayerViolations([
       {
-        path: "src/components/atoms/a.tsx",
+        path: "src/components/ui/a.tsx",
         content:
-          'const m = await import("@/components/organisms/o");\nexport * from "../molecules/m";',
+          'const m = await import("@/features/welcome/w");\nexport * from "../layout/l";',
       },
     ]);
 
@@ -85,7 +79,8 @@ describe("findLayerViolations", () => {
 
   it("ignora arquivos de teste", () => {
     const files = [
-      file("src/components/atoms/__tests__/button.test.tsx", "../button"),
+      file("src/components/ui/__tests__/button.test.tsx", "../button"),
+      file("src/components/ui/__tests__/x.test.tsx", "@/features/welcome/w"),
     ];
 
     expect(findLayerViolations(files)).toEqual([]);

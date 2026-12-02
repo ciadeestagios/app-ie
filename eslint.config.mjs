@@ -5,25 +5,30 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import eslintPluginImport from "eslint-plugin-import";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 
-/** Camadas do Atomic Design, da mais baixa para a mais alta. */
-const layers = ["atoms", "molecules", "organisms", "templates"];
+/** Camadas do projeto, da mais baixa para a mais alta, com a pasta de cada uma. */
+const layerDirs = {
+  ui: "src/components/ui",
+  layout: "src/components/layout",
+  features: "src/features",
+};
+const layers = Object.keys(layerDirs);
 
 /**
- * Uma camada só importa de camadas abaixo: os padrões bloqueiam a própria
- * camada e as superiores, por alias (`@/components/x`) ou caminho relativo
- * (`../x`). O teste `src/__tests__/architecture.test.ts` cobre o mesmo
- * (inclusive imports relativos para a mesma camada).
+ * Uma camada só importa da própria camada ou de camadas abaixo: os padrões
+ * bloqueiam as camadas superiores, por alias (`@/features/x`) ou caminho
+ * relativo (`../layout`). O teste `src/__tests__/architecture.test.ts` cobre
+ * o mesmo.
  */
-const layerRules = layers.map((layer, index) => ({
-  files: [`src/components/${layer}/**/*.{ts,tsx}`],
+const layerRules = layers.slice(0, -1).map((layer, index) => ({
+  files: [`${layerDirs[layer]}/**/*.{ts,tsx}`],
   ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}"],
   rules: {
     "no-restricted-imports": [
       "error",
       {
-        patterns: layers.slice(index).map((blocked) => ({
+        patterns: layers.slice(index + 1).map((blocked) => ({
           group: [`**/${blocked}`, `**/${blocked}/**`],
-          message: `A camada "${layer}" só pode importar de camadas abaixo dela.`,
+          message: `A camada "${layer}" só pode importar da própria camada ou de camadas abaixo dela.`,
         })),
       },
     ],

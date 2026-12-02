@@ -11,8 +11,9 @@ O **Painel das IEs** é a interface onde as instituições de ensino acompanham 
 ```
 app-ie/
 ├── src/
-│   ├── app/              # rotas (App Router); só compõem templates e organisms
-│   ├── components/       # Atomic Design: atoms, molecules, organisms e templates
+│   ├── app/              # rotas (App Router); só compõem componentes e features
+│   ├── components/       # ui (peças genéricas) e layout (a casca)
+│   ├── features/         # uma pasta por tela ou domínio, com os componentes dela
 │   ├── i18n/             # next-intl: locales.ts, request.ts e messages/{pt,en,es}.json
 │   ├── lib/              # módulos utilitários
 │   ├── architecture/     # regra de importação entre as camadas, usada pelo teste
@@ -48,9 +49,17 @@ Por enquanto o projeto não precisa de variáveis de ambiente.
 | `npm run test:coverage` | Testes com cobertura                      |
 | `npm run test:watch`    | Testes em modo observação                 |
 
-### Atomic Design
+### Organização dos componentes
 
-Os componentes ficam em `src/components`, em quatro camadas, da mais baixa para a mais alta: `atoms`, `molecules`, `organisms` e `templates`. **A importação só desce**: uma camada importa apenas de camadas abaixo dela, nunca da mesma camada nem de uma superior. Os componentes do shadcn são atoms (`components.json` aponta `ui` para `@/components/atoms`).
+Os componentes ficam em três camadas, da mais baixa para a mais alta:
+
+| Camada                  | O que tem                                                                |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `src/components/ui`     | Peças genéricas, sem regra de negócio (`button`, `logo`, `locale-link`)  |
+| `src/components/layout` | A casca das telas (`app-shell`, `app-header`, `app-sidebar`, `nav-item`) |
+| `src/features/<tela>`   | Os componentes de cada tela ou domínio (ex. `welcome/welcome-message`)   |
+
+**A importação só sobe até a própria camada**: uma camada importa de si mesma e das camadas abaixo, nunca de uma superior. `ui` não importa de `layout` nem de `features`, e `layout` não importa de `features`. As rotas em `src/app` compõem tudo. Os componentes do shadcn ficam em `ui` (`components.json` aponta `ui` para `@/components/ui`). Cada História nova cria a sua pasta em `src/features`.
 
 A regra é imposta de duas formas: pelo teste `src/__tests__/architecture.test.ts` e pelo `no-restricted-imports` do `eslint.config.mjs`.
 

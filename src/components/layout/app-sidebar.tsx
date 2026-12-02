@@ -1,0 +1,43 @@
+"use client";
+
+import { LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
+import { NavItem } from "@/components/layout/nav-item";
+import { isItemActive, menuItems } from "@/lib/menu-items";
+
+/** Menu lateral: itens de `menuItems` e o botão Sair. */
+function AppSidebar() {
+  const t = useTranslations("shell");
+  const pathname = usePathname();
+
+  return (
+    <aside className="flex w-[302px] shrink-0 flex-col gap-8 border-r border-border bg-background pt-12">
+      <nav aria-label={t("menuLabel")} className="pl-10 pr-2">
+        <ul>
+          {menuItems.map((item) => (
+            <li key={item.id}>
+              <NavItem
+                href={item.href}
+                label={t(`menu.${item.labelKey}`)}
+                icon={item.icon}
+                active={isItemActive(item, pathname)}
+              />
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="border-t border-border px-10 py-2.5">
+        {/* A ação de sair entra com o card de login. */}
+        <Button type="button" variant="ghost" size="sm" className="font-normal">
+          <LogOut aria-hidden className="size-3.5" />
+          {t("signOut")}
+        </Button>
+      </div>
+    </aside>
+  );
+}
+
+export { AppSidebar };

@@ -12,4 +12,26 @@ const customJestConfig = {
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/**/__tests__/**"],
 };
 
-export default createJestConfig(customJestConfig);
+// O next/jest ignora quase todo o node_modules na transformação; o next-intl e
+// o use-intl (e as dependências deles) só publicam ESM, então saem dessa lista de ignorados.
+const ESM_PACKAGES = [
+  "next-intl",
+  "use-intl",
+  "@formatjs",
+  "intl-messageformat",
+];
+const NEXT_IGNORE =
+  "/node_modules/(?!.pnpm)(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib)/)";
+
+export default async function config() {
+  const jestConfig = await createJestConfig(customJestConfig)();
+  return {
+    ...jestConfig,
+    transformIgnorePatterns: (jestConfig.transformIgnorePatterns ?? []).map(
+      (pattern: string) =>
+        pattern === NEXT_IGNORE
+          ? `/node_modules/(?!.pnpm)(?!(${ESM_PACKAGES.join("|")}|geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib)/)`
+          : pattern
+    ),
+  };
+}

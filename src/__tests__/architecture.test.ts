@@ -2,7 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { findLayerViolations, type SourceFile } from "@/architecture/layers";
+import {
+  findLayerViolations,
+  layerDirs,
+  type SourceFile,
+} from "@/architecture/layers";
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -14,14 +18,14 @@ function listSourceFiles(dir: string): string[] {
   });
 }
 
-describe("arquitetura (Atomic Design)", () => {
-  it("nenhuma camada importa de camada igual ou superior", () => {
-    const files: SourceFile[] = listSourceFiles(
-      path.join(ROOT, "src/components")
-    ).map((full) => ({
-      path: path.relative(ROOT, full).split(path.sep).join("/"),
-      content: fs.readFileSync(full, "utf8"),
-    }));
+describe("arquitetura (camadas)", () => {
+  it("nenhuma camada importa de camada superior", () => {
+    const files: SourceFile[] = Object.values(layerDirs)
+      .flatMap((dir) => listSourceFiles(path.join(ROOT, dir)))
+      .map((full) => ({
+        path: path.relative(ROOT, full).split(path.sep).join("/"),
+        content: fs.readFileSync(full, "utf8"),
+      }));
 
     expect(findLayerViolations(files)).toEqual([]);
   });

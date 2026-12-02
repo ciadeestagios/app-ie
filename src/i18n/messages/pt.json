@@ -1,5 +1,17 @@
 {
   "common": {
     "appName": "Painel das Instituições"
+  },
+  "shell": {
+    "logoAlt": "Companhia de Estágios",
+    "menuLabel": "Menu principal",
+    "menu": {
+      "home": "Início"
+    },
+    "signOut": "Sair"
+  },
+  "welcome": {
+    "greeting": "Bem-vindo(a)",
+    "greetingWithName": "Bem-vindo(a), {name}"
   }
 }

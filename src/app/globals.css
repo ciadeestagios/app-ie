@@ -9,6 +9,8 @@
   --accent: #e7f1eb;
   --accent-foreground: #0c7435;
   --input: #d9dcdf;
+  --border: #f0f0f0;
+  --header: #ffde73;
   --ring: #0c7435;
 }
 
@@ -20,10 +22,14 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-input: var(--input);
+  --color-border: var(--border);
+  --color-header: var(--header);
+  --font-sans: var(--font-assistant), sans-serif;
   --color-ring: var(--ring);
 }
 
 body {
+  font-family: var(--font-sans);
   background: var(--background);
   color: var(--foreground);
 }

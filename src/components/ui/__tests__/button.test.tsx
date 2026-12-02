@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { Button } from "@/components/atoms/button";
+import { Button } from "@/components/ui/button";
 
 describe("Button", () => {
   it("renderiza o texto e dispara o clique", async () => {
