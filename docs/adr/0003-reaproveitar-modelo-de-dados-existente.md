@@ -1,8 +1,8 @@
-# 0003 — Reaproveitar o modelo de dados existente, sem mudança de schema
+# 0003 — Reaproveitar o modelo de dados existente, sem mudar o schema
 
 ## Status
 
-Proposto. Os pontos em aberto listados abaixo precisam ser resolvidos antes da aprovação.
+Proposto, aguardando a revisão do time em pull request.
 
 ## Contexto
 
@@ -24,7 +24,7 @@ Foi levantada a possibilidade de mudar o modelo de dados (nova forma de represen
 |---|---|
 | Mudar o schema da hierarquia (nova tabela ou coluna) | Impacto em Zend e SICE-2 ainda não mapeado; discussão em andamento |
 | Ler a coluna `parent` com relações Eloquent (`parent()`/`children()`) | Nenhuma escola tem `parent` preenchido em produção, então a relação não teria efeito agora |
-| **Sem hierarquia: só a escola do token, sem mudança de schema** | **Escolhida**: não há hierarquia nos dados, então não é regressão em relação ao legado |
+| **Sem hierarquia: só as IEs do token, sem mudança de schema** | **Escolhida**: não há hierarquia nos dados, então não é regressão em relação ao legado |
 
 ## Decisão
 
@@ -37,10 +37,6 @@ Se a discussão em andamento concluir que uma mudança de schema é necessária,
 ## Consequências
 
 - Nenhum risco de quebrar Zend ou SICE-2 nesta versão, já que nenhuma tabela ou coluna muda.
-- Sem relações novas, o escopo por escola do `app-ie` fica restrito à própria escola do token, sem consulta recursiva.
+- Sem relações novas, o escopo do `app-ie` fica restrito às IEs do token (`collegeIds`, ver [0002](0002-autenticacao-zitadel-role-escola.md)), sem consulta recursiva.
 - Mantém o `app-ie` v1 desacoplado de uma decisão arquitetural maior ainda em discussão.
 - **Custo:** se a hierarquia vier a ser usada depois, o `app-ie` precisará de filtro por vários IDs ou consulta recursiva, o que fica fora desta versão. Grupos educacionais existem de fato (153 domínios com mais de uma escola), mas não estão ligados por `parent`.
-
-## Pontos em aberto
-
-1. **Responsável e prazo** da discussão paralela sobre o modelo. Hoje não há dono nem data, e sem isso a ressalva "se concluir que precisa mudar" não tem gatilho.

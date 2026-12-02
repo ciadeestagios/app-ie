@@ -9,7 +9,7 @@ Uma regra que vem de um ADR `Proposto` entra junto com ele e só passa a valer q
 1. O `app-ie` não deve chamar o Zend (`ciadeestagios`/`app-sgce-legacy`), nem para leitura nem para escrita.
    Motivo: o painel novo não pode depender do sistema que será aposentado. ADR: [0001](../adr/0001-app-ie-consome-apenas-laravel.md).
 2. O navegador não deve chamar o Laravel diretamente. Toda chamada passa pelas rotas do próprio `app-ie` (`/api/bff/*`), que repassam o token da sessão.
-   Motivo: o token não fica exposto ao navegador e o padrão é o mesmo do `empresa`. ADR: [0001](../adr/0001-app-ie-consome-apenas-laravel.md). *Depende da confirmação do BFF nessa ADR.*
+   Motivo: o token não fica exposto ao navegador e o padrão é o mesmo do `empresa`. ADR: [0001](../adr/0001-app-ie-consome-apenas-laravel.md).
 
 ## Escopo por escola
 
@@ -19,4 +19,4 @@ Uma regra que vem de um ADR `Proposto` entra junto com ele e só passa a valer q
 ## Como verificar
 
 - Regras 1 e 2: teste que falha se algum arquivo em `src/` (fora do BFF) usar `API_URL` ou uma URL do Zend.
-- Regra 3: teste do BFF que envia `college_id` e `is_college` e confirma que não chegam ao Laravel (Task 4 do plano da Fase 0).
+- Regra 3: teste do BFF que envia `college_id` e `is_college` e confirma que não chegam ao Laravel (card C24-4780).

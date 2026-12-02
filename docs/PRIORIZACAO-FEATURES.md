@@ -130,7 +130,7 @@ Sem rota equivalente que eu tenha achado: **Convênios** (documentos no S3), **A
 ## Decisões tomadas em 2026-11-26
 
 1. **Perfil dos estagiários, Solicitar rescisão, Editar informações de contrato e Compartilhar vaga entram na v1.** Como o corte é único, o corte só acontece com esses itens prontos. A trilha paralela de descoberta deixa de ser opcional.
-2. **ADR 0005 substitui a 0004:** as exportações novas do Figma (contratos, declarações de matrícula, baixar documentos) entram no escopo.
+2. **ADR 0005:** as exportações do legado são mantidas e as novas do Figma (contratos, declarações de matrícula, baixar documentos) entram no escopo.
 3. **Alterar senha vira uma tela própria do `app-ie`** (item de menu do Figma). A tela chama um endpoint do Laravel, que altera a senha no Zitadel. O Laravel não guarda senha (ADR 0002). Ver Fase 1.
 4. **Editar cadastro da escola entra na v1**, mesmo sem tela no Figma. Depende de design (tela e lugar no menu) e de decisão de produto sobre os campos editáveis. Ver trilha paralela.
 5. **Convênios sem a dica de download.** O texto "Para salvar, clique com o botão direito..." do legado não é portado, porque a página do Figma já exibe o arquivo. Não há aviso de convênio a portar. **Minha decisão, a confirmar:** incluir um estado vazio ("nenhum convênio disponível"), que o legado não tinha, a ser desenhado pelo design.

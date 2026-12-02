@@ -1,4 +1,4 @@
-# 0001 — app-ie consome apenas a API do Laravel
+# 0001 — Consumir apenas a API do Laravel, via BFF
 
 ## Status
 
@@ -21,7 +21,8 @@ O Laravel já modela o domínio de escola: `College`, `Campus` e `Contract` (com
 | Manter só o painel do Zend (status quo) | Congelado desde 2019–2022, baseado em Dojo, e não comporta as telas do Figma |
 | `app-ie` chamar o Zend diretamente | Acopla o painel novo ao sistema que será aposentado e duplica autenticação |
 | Continuar o painel Next.js anterior | Nunca foi a produção e a base (antd, Keycloak, dependências de 2024) teria de ser refeita |
-| **`app-ie` falar só com o Laravel** | **Escolhida**: segue o precedente do ecossistema |
+| Navegador chamar o Laravel direto, com o token no cliente | Expõe o token ao navegador e foge do padrão do `empresa` |
+| **`app-ie` falar só com o Laravel, por rotas do próprio `app-ie` (BFF)** | **Escolhida**: segue o precedente do ecossistema |
 
 ## Decisão
 
@@ -35,3 +36,4 @@ Qualquer funcionalidade que dependa de algo que o Laravel ainda não expõe para
 - Mantém consistência com `estudante`, `carreira` e `empresa`, facilitando reuso de padrões de auth, deploy e observabilidade.
 - **Custo:** o front só avança no ritmo do back. As rotas de escola precisam ser adaptadas ou criadas antes das telas (ordem em `docs/PRIORIZACAO-FEATURES.md`). O trabalho de back ainda não tem dono nem estimativa.
 - O BFF adiciona um salto de rede e uma camada de rotas a manter no `app-ie`.
+- **Código fora da decisão:** o Zend e o painel antigo continuam funcionando até o corte ([0006](0006-corte-unico-para-o-app-ie.md)), mas nada novo passa a depender deles.
