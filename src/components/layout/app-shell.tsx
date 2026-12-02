@@ -8,9 +8,9 @@ function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader />
-      <div className="flex flex-1">
+      <div className="flex flex-1 flex-col md:flex-row">
         <AppSidebar />
-        <main className="flex-1 px-10 py-8">{children}</main>
+        <main className="flex-1 px-6 py-8 md:px-10">{children}</main>
       </div>
     </div>
   );

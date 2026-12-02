@@ -59,7 +59,7 @@ Os componentes ficam em três camadas, da mais baixa para a mais alta:
 | `src/components/layout` | A casca das telas (`app-shell`, `app-header`, `app-sidebar`, `nav-item`) |
 | `src/features/<tela>`   | Os componentes de cada tela ou domínio (ex. `welcome/welcome-message`)   |
 
-**A importação só sobe até a própria camada**: uma camada importa de si mesma e das camadas abaixo, nunca de uma superior. `ui` não importa de `layout` nem de `features`, e `layout` não importa de `features`. As rotas em `src/app` compõem tudo. Os componentes do shadcn ficam em `ui` (`components.json` aponta `ui` para `@/components/ui`). Cada História nova cria a sua pasta em `src/features`.
+**A importação só sobe até a própria camada**: uma camada importa de si mesma e das camadas abaixo, nunca de uma superior. `ui` não importa de `layout` nem de `features`, e `layout` não importa de `features`. As rotas em `src/app` compõem tudo. Os componentes do shadcn ficam em `ui` (`components.json` aponta `ui` para `@/components/ui`). Cada História nova cria a sua pasta em `src/features`. Uma feature não importa de outra: o que duas telas compartilham sobe para `layout` ou `ui`.
 
 A regra é imposta de duas formas: pelo teste `src/__tests__/architecture.test.ts` e pelo `no-restricted-imports` do `eslint.config.mjs`.
 

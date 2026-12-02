@@ -13,12 +13,19 @@ const layerDirs = {
 };
 const layers = Object.keys(layerDirs);
 
+/** Alias (`@/features/x`) e caminhos relativos (`../layout/x`) de uma camada. */
+function blockedPaths(layer) {
+  const alias = layerDirs[layer].replace(/^src\//, "@/");
+  return [alias, `${alias}/**`, `../**/${layer}`, `../**/${layer}/**`];
+}
+
 /**
  * Uma camada só importa da própria camada ou de camadas abaixo: os padrões
  * bloqueiam as camadas superiores, por alias (`@/features/x`) ou caminho
  * relativo (`../layout`). O teste `src/__tests__/architecture.test.ts` cobre
  * o mesmo.
  */
+// A camada mais alta (`features`) não tem camada acima para bloquear.
 const layerRules = layers.slice(0, -1).map((layer, index) => ({
   files: [`${layerDirs[layer]}/**/*.{ts,tsx}`],
   ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}"],
@@ -27,7 +34,7 @@ const layerRules = layers.slice(0, -1).map((layer, index) => ({
       "error",
       {
         patterns: layers.slice(index + 1).map((blocked) => ({
-          group: [`**/${blocked}`, `**/${blocked}/**`],
+          group: blockedPaths(blocked),
           message: `A camada "${layer}" só pode importar da própria camada ou de camadas abaixo dela.`,
         })),
       },

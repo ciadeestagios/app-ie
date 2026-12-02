@@ -14,7 +14,7 @@ function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-[302px] shrink-0 flex-col gap-8 border-r border-border bg-background pt-12">
+    <aside className="flex w-full shrink-0 flex-col gap-8 border-b border-border bg-background pt-8 md:w-[302px] md:border-b-0 md:border-r md:pt-12">
       <nav aria-label={t("menuLabel")} className="pl-10 pr-2">
         <ul>
           {menuItems.map((item) => (
@@ -30,8 +30,14 @@ function AppSidebar() {
         </ul>
       </nav>
       <div className="border-t border-border px-10 py-2.5">
-        {/* A ação de sair entra com o card de login. */}
-        <Button type="button" variant="ghost" size="sm" className="font-normal">
+        {/* Provisório: a ação de sair entra com o card de login. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-disabled="true"
+          className="font-normal"
+        >
           <LogOut aria-hidden className="size-3.5" />
           {t("signOut")}
         </Button>

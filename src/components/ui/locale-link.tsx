@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ComponentProps } from "react";
 
-import { defaultLocale, resolveLocale } from "@/i18n/locales";
+import { defaultLocale, resolveLocale, type Locale } from "@/i18n/locales";
 
 type LocaleLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   href: string;
@@ -20,7 +20,7 @@ function LocaleLink({ href, ...props }: LocaleLinkProps) {
   return <Link href={withLang(href, lang)} {...props} />;
 }
 
-function withLang(href: string, lang: string) {
+function withLang(href: string, lang: Locale) {
   if (lang === defaultLocale) return href;
 
   const [path, hash] = href.split("#");

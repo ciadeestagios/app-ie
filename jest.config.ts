@@ -12,26 +12,40 @@ const customJestConfig = {
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/**/__tests__/**"],
 };
 
-// O next/jest ignora quase todo o node_modules na transformação; o next-intl e
-// o use-intl (e as dependências deles) só publicam ESM, então saem dessa lista de ignorados.
+// O next/jest ignora quase todo o node_modules na transformação. O next-intl e
+// o use-intl (e as dependências deles) só publicam ESM, então entram na lista
+// de pacotes que o próprio next/jest já exclui do ignorado.
 const ESM_PACKAGES = [
   "next-intl",
   "use-intl",
   "@formatjs",
   "intl-messageformat",
 ];
-const NEXT_IGNORE =
-  "/node_modules/(?!.pnpm)(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib)/)";
+// Início da lista de pacotes que o next/jest transforma mesmo em node_modules.
+const NEXT_TRANSFORMED_LIST_START = "(geist|";
 
 export default async function config() {
   const jestConfig = await createJestConfig(customJestConfig)();
-  return {
-    ...jestConfig,
-    transformIgnorePatterns: (jestConfig.transformIgnorePatterns ?? []).map(
-      (pattern: string) =>
-        pattern === NEXT_IGNORE
-          ? `/node_modules/(?!.pnpm)(?!(${ESM_PACKAGES.join("|")}|geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib)/)`
-          : pattern
-    ),
-  };
+  let patched = false;
+
+  const transformIgnorePatterns = (
+    jestConfig.transformIgnorePatterns ?? []
+  ).map((pattern: string) => {
+    if (!pattern.includes(NEXT_TRANSFORMED_LIST_START)) return pattern;
+    patched = true;
+    return pattern.replace(
+      NEXT_TRANSFORMED_LIST_START,
+      `(${ESM_PACKAGES.join("|")}|geist|`
+    );
+  });
+
+  // Se o next/jest mudar esse padrão, falha aqui, e não como um erro de ESM
+  // solto nos testes.
+  if (!patched) {
+    throw new Error(
+      "jest.config.ts: o padrão de transformIgnorePatterns do next/jest mudou."
+    );
+  }
+
+  return { ...jestConfig, transformIgnorePatterns };
 }

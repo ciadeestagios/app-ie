@@ -5,9 +5,10 @@ import { AppShell } from "@/components/layout/app-shell";
 import pt from "@/i18n/messages/pt.json";
 
 let pathname = "/";
+let search = "";
 jest.mock("next/navigation", () => ({
   usePathname: () => pathname,
-  useSearchParams: () => new URLSearchParams(""),
+  useSearchParams: () => new URLSearchParams(search),
 }));
 
 function setup() {
@@ -21,6 +22,11 @@ function setup() {
 }
 
 describe("AppShell", () => {
+  beforeEach(() => {
+    pathname = "/";
+    search = "";
+  });
+
   it("exibe o logo, o conteúdo e só os itens Início e Sair", () => {
     setup();
 
@@ -46,6 +52,17 @@ describe("AppShell", () => {
 
     expect(screen.getByRole("link", { name: "Início" })).not.toHaveAttribute(
       "aria-current"
+    );
+  });
+
+  it("mantém o lang da URL no link do menu", () => {
+    pathname = "/";
+    search = "lang=es";
+    setup();
+
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute(
+      "href",
+      "/?lang=es"
     );
   });
 });
